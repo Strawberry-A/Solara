@@ -1,0 +1,249 @@
+{% extends "layout.html" %}
+
+{% block title %}Tasks{% endblock %}
+
+{% block topbar_search %}
+    <form class="d-none d-sm-inline-block form-inline mr-auto ml-md-3 my-2 my-md-0 mw-100 navbar-search">
+        <div class="input-group">
+            <input type="text" id="query" class="form-control bg-light border-0 small" placeholder="Search for..." 
+            aria-label="Search" aria-describedby="basic-addon2" style="text-transform: capitalize;" autocapitalize="words">
+            <div class="input-group-append">
+                <button class="btn btn-primary my-btn-primary" type="button" onclick="searchData('tasks', this.form.querySelector('#query').value)">
+                    <i class="fas fa-search fa-sm"></i>
+                </button>
+            </div>
+        </div>
+    </form>
+{% endblock %}
+
+{% block search_dropdown %}
+<li class="nav-item dropdown no-arrow d-sm-none">
+
+    <a class="nav-link dropdown-toggle"
+       href="#"
+       id="searchDropdown"
+       role="button"
+       data-toggle="dropdown"
+       aria-haspopup="true"
+       aria-expanded="false">
+
+        <i class="fas fa-search fa-fw"></i>
+    </a>
+
+    <div class="dropdown-menu dropdown-menu-right p-3 shadow animated--grow-in"
+         aria-labelledby="searchDropdown">
+
+        <form class="form-inline mr-auto w-100 navbar-search">
+            <div class="input-group">
+
+                <input type="text"
+                       class="form-control bg-light border-0 small"
+                       placeholder="Search for..."
+                       id="query">
+
+                <div class="input-group-append">
+                    <button class="btn btn-primary my-btn-primary" type="button" onclick="searchData('tasks', this.form.querySelector('#query').value)">
+                        <i class="fas fa-search fa-sm"></i>
+                    </button>
+                </div>
+
+            </div>
+        </form>
+
+    </div>
+
+</li>
+{% endblock %}
+
+{% block page_heading %}
+    {{ username }}'s Tasks
+{% endblock %}
+
+{% block main %}
+
+    <!-- Section heading -->
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h5 mb-0 text-gray-800">Overview</h1>
+    </div>
+
+    <!-- Content Row -->
+    <div class="row">
+
+        <!-- Card -->
+        <div class="col-xl-6 col-md-6 mb-4">
+            <div class="card my-card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-uppercase mb-1">
+                                Due Soon</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {% if due %}
+                                    {{ due }}
+                                {% else %}
+                                    Empty
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-hourglass-start fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card -->
+        <div class="col-xl-6 col-md-6 mb-4">
+            <div class="card my-card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-uppercase mb-1">
+                                Completed</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {% if completed %}
+                                    {{ completed }}
+                                {% else %}
+                                    Empty
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-check-circle fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- Add/ Edit Modal -->
+    <div class="modal fade" id="modal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">Add New Task</h5>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form id="addForm" method="post">
+                        <div class="mb-3">
+                            <label class="form-label" for="title">Title: <span class="text-danger">*</span></label>
+                            <input autocomplete="off" autofocus class="form-control mx-auto w-auto shadow-sm" name="title" id="title" 
+                            required type="text" style="text-transform: capitalize;" autocapitalize="words">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="description">Description:</label>
+                            <textarea class="form-control mx-auto w-auto shadow-sm" name="description" id="description" placeholder="Optional" 
+                            style="text-transform: capitalize;" autocapitalize="words"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="due_date">Due date: <span class="text-danger">*</span></label>
+                            <input class="form-control mx-auto w-auto shadow-sm" name="due_date" id="due" placeholder="Due date" type="date" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="notes">Notes:</label>
+                            <textarea class="form-control mx-auto w-auto shadow-sm" name="notes" id="notes" placeholder="Write your notes here..." 
+                            style="text-transform: capitalize;" autocapitalize="words"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary my-btn-secondary" type="button" data-dismiss="modal">Cancel</button>
+                    <button class="addButton btn btn-success my-btn-success" onclick="sendFormData(
+                        this.form, 
+                        'task',
+                        '#tasks_table', 
+                        renderTaskRow);" data-dismiss="modal" form="addForm" id="add_button" type="button">
+                        Add
+                    </button>
+                    <button class="btn btn-success my-btn-success saveButton" style="display: none;" type="button" data-dismiss="modal">
+                        Save Changes
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Display user's tasks -->
+    <section class="section">
+        {% if tasks %}
+
+            <!-- Filter buttons -->
+            <div class="row">
+                <div class="align-items-center justify-content-left mb-2">
+                    <button class="btn btn-primary my-btn-primary" onclick="loadFilteredData('tasks', 'all')">All</button>
+                    <button class="btn btn-warning my-btn-warning" onclick="loadFilteredData('tasks', 'due')">Due soon</button>
+                    <button class="btn btn-success my-btn-success" onclick="loadFilteredData('tasks', 'completed')">Completed</button>
+                    <button class="btn btn-danger my-btn-danger" onclick="loadFilteredData('tasks', 'overdue')">Overdue</button>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-striped" id="tasks_table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Description</th>
+                            <th>Due</th>
+                            <th>Notes</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                        <tr>
+                            <td colspan="6">
+                                <!-- Button to open Modal -->
+                                <button class="btn btn-primary my-btn-primary" data-toggle="modal" data-target="#modal">New Task</button>
+                            </td>
+                        </tr>
+                    </thead>
+                    <tbody id="tasks_tbody">
+                        
+                        {% for task in tasks %}
+                        <tr class="{% if task.completed %}completed{% endif %}">
+                            <td>{{ task.title }}</td>
+                            <td>{{ task.description }}</td>
+                            <td>{{ task.due }}</td>
+                            <td>{{ task.notes }}</td>
+
+                            {% if task.completed == 1: %} <!-- 1 implies true -->
+                            <td>
+                                <i class="fas fa-check"></i>
+                            </td>
+                            <td>
+                                <button type="button" class="btn btn-secondary my-btn-secondary" disabled>
+                                    Completed
+                                </button>
+                            </td>
+                            {% else %}
+                            <td class="statusCell">
+                                <i class="fas fa-hourglass-start"></i>
+                            </td>
+                            <td>
+                                <button type="button" class="completeButton btn btn-success my-btn-success" data-id="{{ task.id }}" onclick="markItemComplete(event, 'task')">Done</button>
+                                <button type="button" class="deleteButton btn btn-danger my-btn-danger" data-id="{{ task.id }}" onclick="deleteItem(event, 'task')">Delete</button>
+                                <button type="button" class="editButton btn btn-warning my-btn-warning" id="{{ task.id }}" onclick="openEditModal(event, 'task', this.id, document.getElementById('addForm'))">Edit</button>
+                            </td>
+                            {% endif %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>You have no tasks yet.</p>
+                <!-- Button to open Modal -->
+                <button class="btn btn-primary my-btn-primary" data-toggle="modal" data-target="#modal">New Task</button>
+        {% endif %}
+    </section>
+
+    <!-- Page level custom scripts -->
+    <script src="{{ url_for('static', filename='tasks.js') }}"></script>
+    <script src="{{ url_for('static', filename='core_functions.js') }}"></script>
+    <script src="{{ url_for('static', filename='markComplete.js') }}"></script>
+{% endblock %}

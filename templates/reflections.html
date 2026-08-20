@@ -1,0 +1,87 @@
+{% extends "layout.html" %}
+{% block title %}Reflections{% endblock %}
+
+{% block topbar_search %}
+    <form class="d-none d-sm-inline-block form-inline mr-auto ml-md-3 my-2 my-md-0 mw-100 navbar-search">
+        <div class="input-group">
+            <input type="text" id="query" class="form-control bg-light border-0 small" placeholder="Search for..." 
+            aria-label="Search" aria-describedby="basic-addon2" style="text-transform: capitalize;" autocapitalize="words">
+            <div class="input-group-append">
+                <button class="btn btn-primary my-btn-primary" type="button" onclick="searchData('reflection', this.form.querySelector('#query').value)">
+                    <i class="fas fa-search fa-sm"></i>
+                </button>
+            </div>
+        </div>
+    </form>
+{% endblock %}
+
+{% block search_dropdown %}
+<li class="nav-item dropdown no-arrow d-sm-none">
+
+    <a class="nav-link dropdown-toggle"
+       href="#"
+       id="searchDropdown"
+       role="button"
+       data-toggle="dropdown"
+       aria-haspopup="true"
+       aria-expanded="false">
+
+        <i class="fas fa-search fa-fw"></i>
+    </a>
+
+    <div class="dropdown-menu dropdown-menu-right p-3 shadow animated--grow-in"
+         aria-labelledby="searchDropdown">
+
+        <form class="form-inline mr-auto w-100 navbar-search">
+            <div class="input-group">
+
+                <input type="text"
+                       class="form-control bg-light border-0 small"
+                       placeholder="Search for..."
+                       id="query">
+
+                <div class="input-group-append">
+                    <button class="btn btn-primary my-btn-primary" type="button" onclick="searchData('reflection', this.form.querySelector('#query').value)">
+                        <i class="fas fa-search fa-sm"></i>
+                    </button>
+                </div>
+
+            </div>
+        </form>
+
+    </div>
+
+</li>
+{% endblock %}
+
+{% block page_heading %}
+    {{ username }}'s Reflections
+{% endblock %}
+
+{% block main %}
+    <section class="section">
+        <div class="container">
+            <h5 class="mb-4 font-weight-bold">Here you can view your reflections. Reflections are a great way to track your thoughts, feelings, and progress over time. You can add new reflections on the dashboard.</h5>
+            {% if reflections %}
+                <div class="list-group mb-4" id="reflections-list">
+                    {% for reflection in reflections %}
+                        <a class="list-group-item list-group-item-action" style="overflow-wrap: break-word;">
+                            <div class="d-flex w-100 justify-content-between">
+                                <small>{{ reflection.date }}</small>
+                            </div>
+                            <p class="mb-1">{{ reflection.content }}</p>
+                            <button class="deleteButton btn btn-danger my-btn-danger" data-id="{{ reflection.id }}" onclick="deleteItem(event, 'reflection')" type="button">Delete</button>
+                        </a>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="mb-4">You have no reflections yet.</p>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- Page level custom scripts -->
+    <script src="{{ url_for('static', filename='core_functions.js') }}"></script>
+    <script src="{{ url_for('static', filename='reflections.js') }}"></script>
+
+{% endblock %}

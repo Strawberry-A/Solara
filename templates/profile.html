@@ -1,0 +1,96 @@
+{% extends "layout.html" %}
+
+{% block title %}Profile{% endblock %}
+
+{% block page_heading %}
+    {{ username }}'s Profile
+{% endblock %}
+
+{% block main %}
+    <!-- Card -->
+    <div class="card my-card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold">Profile</h6>
+        </div>
+        <div class="card-body">
+
+            <!-- Avatar -->
+            <div class="mb-4 text-center">
+                {% if gender == 'female' %}
+                    <img class="rounded-circle" alt="Avatar" width="150" height="150" 
+                    src="{{ url_for('static', filename='img/undraw_female_avatar.svg') }}">
+                {% else %}
+                    <img class="rounded-circle" alt="Avatar" width="150" height="150"
+                    src="{{ url_for('static', filename='img/undraw_male_avatar.svg') }}">
+                {% endif %}
+            </div>
+
+            <!-- Username -->
+            <div class="mb-3">
+                <h4>{{ username }}</h4>
+            </div>
+
+            <!-- Member since -->
+            <div class="mb-3">
+                <p>Member since: {{ member_since }}</p>
+            </div>
+
+            <!-- Edit profile button -->
+            <div class="mb-3">
+                <button class="btn btn-warning" data-toggle="modal" data-target="#editProfileModal">Edit Your Profile</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Edit Modal -->
+    <div class="modal fade" id="editProfileModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Edit Your Profile</h5>
+                <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="editForm" action="\profile" method="post">
+                <div class="mb-5">
+                    <label class="form-label" for="description">Username:</label>
+                    <input class="form-control mx-auto w-auto shadow-sm" autocomplete="off" autofocus class="form-control mx-auto w-auto" name="username" placeholder="Username" type="text" value="{{ username }}">
+                </div>
+
+                <div class="mb-5">
+                    <div class="mb-3">
+                        <input class=" form-check-input mx-auto w-auto" type="radio" name="gender" id="male" value="male">
+                        <img class="info-btn" src="{{ url_for('static', filename='img/undraw_male_avatar.svg') }}" alt="Male avatar" width="50" height="50">
+                        <label class="form-check-label" for="male">Male</label>
+                    </div>
+                    <div class="mb-3">
+                        <input class="form-check-input mx-auto w-auto" type="radio" name="gender" id="female" value="female">
+                        <img class="info-btn" src="{{ url_for('static', filename='img/undraw_female_avatar.svg') }}" alt="Female Avatar" width="50" height="50">
+                        <label class="form-check-label" for="female">Female</label>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="description">Password:</label>
+                    <input class="form-control mx-auto w-auto shadow-sm" autocomplete="off" class="form-control mx-auto w-auto" name="password" placeholder="Password" type="password">
+                </div>
+            </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary my-btn-secondary" type="button" data-dismiss="modal">Cancel</button>
+                <button class="btn btn-success my-btn-success" data-dismiss="modal" onclick="sendJsonData({
+                    username: this.form.username.value,
+                    gender: this.form.gender.value,
+                    password: this.form.password.value
+                }, '/profile');" type="button" form="editForm">
+                    Save Changes
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='sendJson.js') }}"></script>
+{% endblock %}

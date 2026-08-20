@@ -1,0 +1,47 @@
+.app {
+    transition: 
+    background-color 1.4s cubic-bezier(0.4, 0, 0.2, 1),
+    color 0.8s ease,
+    filter 1.4s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 1.4s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 1.2s ease-in-out;
+}
+
+body:not(.focus-mode) .app {
+    filter: brightness(1);
+    transform: scale(1);
+}
+
+body.focus-mode .app {
+    transform: scale(0.995);
+    opacity: 0.96;
+}
+
+body.focus-mode .card .card-header, body.focus-mode .card {
+    filter: brightness(0.75);
+    opacity: 0.95;
+}
+
+body.focus-mode .sidebar {
+    transition: 
+    background-color 0.5s ease,
+    transform 0.4s ease,
+    opacity 0.4s ease;
+    transform: translateX(0) !important;
+    opacity: 1 !important;
+}
+
+body:not(.focus-mode) .sidebar {
+    transform: translateX(-4px) !important;
+    opacity: 0.95 !important;
+}
+
+body.focus-mode #content, body.focus-mode .app, body.focus-mode {
+    background-color: #ac8d7e !important;
+}
+
+body.focus-mode .focus-timer-card {
+    filter: brightness(1);
+    transform: scale(1.02);
+    opacity: 1;
+}

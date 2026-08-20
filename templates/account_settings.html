@@ -1,0 +1,48 @@
+{% extends "layout.html" %}
+
+{% block title %}Account Settings{% endblock %}
+
+{% block page_heading %}Account Settings{% endblock %}
+
+{% block main %}
+    
+    <div class="card my-card shadow mb-4" id="accountSettings">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold">Account Settings</h6>
+        </div>
+
+        <div class="card-body">
+            <!-- Change password button -->
+            <div class="mb-3">
+                <button button class="btn btn-primary my-btn-primary" onclick="showModal('change_password')">Change Password</button>
+            </div>
+
+            <!-- Delete account button -->
+            <div class="mb-3">
+                <button class="btn btn-danger my-btn-danger" onclick="showModal('delete_account')">Delete Account</button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Dynamic Modal for Edit Password and Delete Account -->
+    <div class="modal fade" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel"></h5>
+                <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body"></div>
+
+            <div class="modal-footer"></div>
+        </div>
+    </div>
+    
+    <!-- Page level custom scripts -->
+    <script src="{{ url_for('static', filename='settings.js') }}"></script>
+    <script src="{{ url_for('static', filename='sendJson.js')}}"></script>
+{% endblock %}

@@ -1,0 +1,289 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    Dashboard
+{% endblock %}
+
+{% block page_heading %}
+    Dashboard
+{% endblock %}
+
+{% block main %}
+<div class="app">
+    <!-- Card -->
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="card shadow mb-4 my-card">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold">Daily Quote</h6>
+                </div>
+                <div class="card-body">
+                    <blockquote class="blockquote mb-0">
+                        <p>{{ quote }}</p>
+                        <!-- <footer class="blockquote-footer">Source: <cite title="Source Title">{{ quote_source }}</cite></footer> -->
+                    </blockquote>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section heading -->
+    <div class="d-sm-flex align-items-center justify-content-between mt-3 mb-4">
+        <h1 class="h5 mb-0 text-gray-800 font-weight-bold">Today's Focus</h1>
+    </div>
+
+    <!-- Content Row -->
+    <div class="row">
+        
+        <!-- Card -->
+        <div class="col-xl-4 mb-4">
+            <div class="card shadow mb-4 my-card">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold">Tasks</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                <ul class="list-group list-group-flush">
+                                    {% for task in tasks %}
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            <input class="form-check-input completeButton mr-3" type="checkbox" onclick="markItemComplete(event, 'task')" data-id="{{ task.id }}">
+                                            <span class="flex-grow-1">{{ task.title }}</span>
+                                        </li>
+                                    {% else %}
+                                        <li class="list-group-item">No tasks for today!</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card -->
+        <div class="col-xl-4 mb-4">
+            <div class="card shadow mb-4 my-card">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold">Habits</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                <ul class="list-group list-group-flush">
+                                    {% for habit in habits %}
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            <input class="form-check-input completeButton mr-3" type="checkbox" onclick="markItemComplete(event, 'habit')" data-id="{{ habit[1] }}">
+                                            <span class="flex-grow-1">{{ habit[0] }}</span>
+                                        </li>
+                                    {% else %}
+                                        <li class="list-group-item">No habits for today!</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Card -->
+        <div class="col-xl-4 mb-4">
+            <div class="card shadow mb-4 my-card">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold">Study Tasks</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                <ul class="list-group list-group-flush">
+                                    {% for assignment in assignments %}
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            <input class="form-check-input completeButton mr-3" type="checkbox" onclick="markItemComplete(event, 'assignment')" data-id="{{ assignment.id }}">
+                                            <span class="flex-grow-1">{{ assignment.title }}</span>
+                                        </li>
+                                    {% else %}
+                                        <li class="list-group-item">No study tasks for today!</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Section heading -->
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h5 mb-0 text-gray-800 font-weight-bold">Overview</h1>
+    </div>
+
+    <!-- Content Row -->
+    <div class="row">
+
+        <!-- Card -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-danger shadow h-100 py-2 my-card">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-uppercase mb-1">
+                                Overdue</div>
+                            <div >
+                                {% if upcoming_assignments %}
+                                    {{ upcoming_assignments }} Tasks Remaining
+                                {% else %}
+                                    Empty
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-exclamation-triangle fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card -->
+        <div class="col-xl-3 col-md-6 mb-4 streak-card">
+            <div class="card border-left-warning shadow h-100 py-2 my-card">
+                <div class="card-body">
+                    <a href="{{ url_for('habits') }}" class="stretched-link"></a>
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-uppercase mb-1">
+                                Best Habit streak</div>
+                            <div>
+                                {% if best_streak.value > 0 %}
+                                    {{ best_streak.value }} Days
+                                    <p class="text-muted mb-0" style="font-size: smaller;">({{ best_streak.title }})</p>
+                                {% else %}
+                                    Empty
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-fire fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2 my-card">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-uppercase mb-1">
+                                Daily Focus Sessions</div>
+                            <div id="dailyCount">No sessions completed</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-clock fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2 my-card">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-uppercase mb-1">
+                                Upcoming
+                            </div>
+                            <div class="upcoming-list">
+                                <div class="upcoming-item">{% if upcoming.tasks %}{{ upcoming.tasks }} 📃{% else %}_📃{% endif %}</div>
+                                <div class="upcoming-item">{% if upcoming.study_tasks %}{{ upcoming.study_tasks }} 🎓{% else %}_🎓{% endif %}</div>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-list-ul fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div> <!-- I removed 'row' class here to make it full width -->
+
+        <!-- Card -->
+        <div class="card shadow mb-4 focus-timer-card my-card">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold">Focus Timer</h6>
+            </div>
+            <div class="card-body">
+                <div class="focus-timer">
+                    <div class="timer-settings">
+                        <h5>Choose a Mode:</h5>
+                        <button class="btn btn-primary my-btn-primary mb-3 timer-preset" value="10:00" onclick="setTimer(this.value)">Low Energy Mode (10 min)</button>
+                        <button class="btn btn-primary my-btn-primary mb-3 timer-preset" value="15:00" onclick="setTimer(this.value)">Regular Mode (15 min)</button>
+                        <button class="btn btn-primary my-btn-primary mb-3 timer-preset" value="25:00" onclick="setTimer(this.value)">Rocket Mode (25 min)</button>
+                    </div> 
+                    <div id="timer-controls">
+                        <h2 id="timer-display">25:00</h2>
+                        <button class="btn btn-primary my-btn-primary" id="start-button" value="25" onclick="startTimer(this.value, 0)">Start</button>
+                        <button class="btn btn-primary my-btn-primary" id="resume-button" onclick="resume()" hidden>Resume</button>
+                        <button class="btn btn-warning my-btn-warning" id="pause-button" onclick="pause()" disabled>Pause</button>
+                        <button class="btn btn-danger my-btn-danger" id="reset-button" onclick="reset()" disabled>Reset</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card -->
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="card shadow mb-4 my-card">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold">Daily Reminder(Islamic)</h6>
+                </div>
+                <div class="card-body">
+                    <blockquote class="blockquote mb-0">
+                        <p>{{ reminder }}</p>
+                    </blockquote>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add daily reflection section -->
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="card shadow mb-4 my-card">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold">Daily Reflection</h6>
+                </div>
+                <div class="card-body">
+                    <p>Take a moment to reflect on your day:</p>
+                    <textarea class="form-control" style="text-transform:capitalize;" 
+                    placeholder="What went well today? What could be improved?" autocapitalize="words" name="reflection" id="data" rows="4"></textarea>
+                    <button class="btn btn-primary mt-3 my-btn-primary" onclick="sendJsonData(document.getElementById('data').value, '/reflections'), clearReflectionInput()">Save Reflection</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page level custom scripts -->
+    <script src="{{ url_for('static', filename='timer.js') }}"></script>
+    <script src="{{ url_for('static', filename='markComplete.js') }}"></script>
+    <script src="{{ url_for('static', filename='sendJson.js') }}"></script>
+    <script src="{{ url_for('static', filename='reflections.js') }}"></script>
+
+</div>
+{% endblock %}

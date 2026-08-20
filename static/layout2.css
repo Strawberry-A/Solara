@@ -1,0 +1,18 @@
+body {
+    margin: 0;
+    background-image: url('img/background2.png');
+    background-size: cover;
+    background-attachment: fixed;
+
+}
+
+.navbar {
+    background-color: #F8CFB9 !important;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.main {
+    color: #333333;
+    position: relative;
+    top: 150px;
+}

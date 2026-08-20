@@ -1,0 +1,263 @@
+{% extends "layout.html" %}
+
+{% block title %}Assignments{% endblock %}
+
+{% block topbar_search %}
+    <form class="d-none d-sm-inline-block form-inline mr-auto ml-md-3 my-2 my-md-0 mw-100 navbar-search">
+        <div class="input-group">
+            <input type="text" id="query" class="form-control bg-light border-0 small" placeholder="Search for..." aria-label="Search" aria-describedby="basic-addon2">
+            <div class="input-group-append">
+                <button class="btn btn-primary my-btn-primary" type="button" onclick="searchData('assignments', this.form.querySelector('#query').value)">
+                    <i class="fas fa-search fa-sm"></i>
+                </button>
+            </div>
+        </div>
+    </form>
+{% endblock %}
+
+{% block search_dropdown %}
+<li class="nav-item dropdown no-arrow d-sm-none">
+
+    <a class="nav-link dropdown-toggle"
+       href="#"
+       id="searchDropdown"
+       role="button"
+       data-toggle="dropdown"
+       aria-haspopup="true"
+       aria-expanded="false">
+
+        <i class="fas fa-search fa-fw"></i>
+    </a>
+
+    <div class="dropdown-menu dropdown-menu-right p-3 shadow animated--grow-in"
+         aria-labelledby="searchDropdown">
+
+        <form class="form-inline mr-auto w-100 navbar-search">
+            <div class="input-group">
+
+                <input type="text"
+                       class="form-control bg-light border-0 small"
+                       placeholder="Search for..."
+                       id="query">
+
+                <div class="input-group-append">
+                    <button class="btn btn-primary my-btn-primary" type="button" onclick="searchData('assignments', this.form.querySelector('#query').value)">
+                        <i class="fas fa-search fa-sm"></i>
+                    </button>
+                </div>
+
+            </div>
+        </form>
+
+    </div>
+
+</li>
+{% endblock %}
+
+{% block page_heading %}
+    {{ username }}'s Study Tasks
+{% endblock %}
+
+{% block main %}
+
+    <!-- Section heading -->
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h5 mb-0 text-gray-800">Today</h1>
+    </div>
+
+    <!-- Content Row -->
+    <div class="row mb-5">
+
+        <!-- Card -->
+        <div class="col-xl-6 col-md-6 mb-4">
+            <div class="card my-card border-left-danger shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-uppercase mb-1">
+                                Due Today</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {% if due_today %}
+                                    {{ due_today }}
+                                {% else %}
+                                    Empty
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-clock fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Card -->
+        <div class="col-xl-6 col-md-6 mb-4">
+            <div class="card my-card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-uppercase mb-1">
+                                Completed</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {% if completed %}
+                                    {{ completed }}
+                                {% else %}
+                                    Empty
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-check-circle fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+
+    <!-- Add/ Edit Modal-->
+    <div class="modal fade" id="addAssignmentModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">Add New Study Task</h5>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form id="addForm" method="post">
+                        <div class="mb-3">
+                            <label for="title">Title: <span class="text-danger">*</span></label>
+                            <input autocomplete="off" autofocus class="form-control mx-auto w-auto" name="title" id="title" required 
+                            type="text" style="text-transform: capitalize;" autocapitalize="words">
+                        </div>
+                        <div class="mb-3">
+                            <label for="description">Description:</label>
+                            <textarea class="form-control mx-auto w-auto" name="description" id="description" placeholder="Optional" 
+                            style="text-transform: capitalize;" autocapitalize="words"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="subject">Subject:</label>
+                            <input class="form-control mx-auto w-auto" name="subject" id="subject" placeholder="Optional" type="text" 
+                            style="text-transform: capitalize;" autocapitalize="words">
+                        </div>
+                        <div class="mb-3">
+                            <label for="assignment_type">Study Task Type: <span class="text-danger">*</span></label>
+                            <select class="form-control mx-auto w-auto" name="assignment_type" id="assignment_type" required>
+                                <option value="Homework">Homework</option>
+                                <option value="Project">Project</option>
+                                <option value="Quiz">Quiz</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="due">Deadline: <span class="text-danger">*</span></label>
+                            <input class="form-control mx-auto w-auto" name="due" id="due" placeholder="Deadline" type="date" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="notes">Notes:</label>
+                            <textarea class="form-control mx-auto w-auto" name="notes" id="notes" placeholder="Write your notes here..." 
+                            style="text-transform: capitalize;" autocapitalize="words"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary my-btn-secondary" type="button" data-dismiss="modal">Cancel</button>
+                    <button class="btn btn-success my-btn-success" onclick="sendFormData(
+                        this.form, 
+                        'assignment',
+                        '#assignments_table', 
+                        renderAssignmentRow);" data-dismiss="modal" form="addForm" id="add_button" type="button">
+                        Add
+                    </button>
+                    <button class="btn btn-success my-btn-success saveButton" style="display: none;" type="button" data-dismiss="modal">
+                        Save Changes
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Display user's assignments -->
+    <section class="section">
+        {% if assignments %}
+
+        <!-- Filter buttons -->
+        <div class="row">
+            <div class="align-items-center justify-content-left mb-2">
+                <button class="btn btn-primary my-btn-primary" onclick="loadFilteredData('assignments', 'all')">All</button>
+                <button class="btn btn-warning my-btn-warning" onclick="loadFilteredData('assignments', 'due')">Due Soon</button>
+                <button class="btn btn-success my-btn-success" onclick="loadFilteredData('assignments', 'completed')">Completed</button>
+                <button class="btn btn-danger my-btn-danger" onclick="loadFilteredData('assignments', 'overdue')">Overdue</button>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-striped" id="assignments_table">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Description</th>
+                        <th>Type</th>
+                        <th>Subject</th>
+                        <th>Deadline</th>
+                        <th>Notes</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                    <tr>
+                        <td colspan="8">
+                            <!--Button to open modal-->
+                            <button class="btn btn-primary my-btn-primary" data-toggle="modal" data-target="#addAssignmentModal">New Study Task</button>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody id="assignments_tbody">
+                    {% for assignment in assignments %}
+                    <tr class="{% if assignment.status == 'Completed' %}completed{% endif %}">
+                        <td>{{ assignment.title }}</td>
+                        <td>{{ assignment.description }}</td>
+                        <td>{{ assignment.type }}</td>
+                        <td>{{ assignment.subject }}</td>
+                        <td>{{ assignment.due }}</td>
+                        <td>{{ assignment.notes }}</td>
+                        {% if assignment.status == 'Completed': %}
+                        <td class="statusCell"><i class="fas fa-check"></i></td>
+                        <td>
+                            <button type="button" class="btn btn-secondary my-btn-secondary" disabled>Completed</button>
+                        </td>
+                        {% else %}
+                        <td class="statusCell">
+                            <i class="fas fa-hourglass-start"></i>
+                        </td>
+                        <td>
+                            <button type="button" class="completeButton btn btn-success my-btn-success" data-id="{{ assignment.id }}" onclick="markItemComplete(event, 'assignment')">Done</button>
+                            <button type="button" class="deleteButton btn btn-danger my-btn-danger" data-id="{{ assignment.id }}" onclick="deleteItem(event, 'assignment')">Delete</button>
+                            <button type="button" class="editButton btn btn-warning my-btn-warning" id="{{ assignment.id }}" onclick="openEditModal(event, 'assignment', this.id, document.getElementById('addForm'))">Edit</button>
+                        </td>
+                        {% endif %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <div class="mb-5">
+                <p>You have no assignments.</p>
+                <!-- Button to open Modal -->
+                <div class="mb-3">
+                    <button class="btn btn-primary my-btn-primary" data-toggle="modal" data-target="#addAssignmentModal">New Assignment</button>
+                </div>
+            </div>
+        {% endif %}
+    </section>
+
+    <!-- Page level custom scripts -->
+    <script src="{{ url_for('static', filename='student.js') }}"></script>
+    <script src="{{ url_for('static', filename='core_functions.js') }}"></script>
+    <script src="{{ url_for('static', filename='markComplete.js') }}"></script>
+{% endblock %}
