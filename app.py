@@ -525,7 +525,7 @@ def dashboard():
     }
 
     # Get a daily reminder
-    reminders = [
+    reminders = set(
         "Indeed, With Hardship Comes Ease.",
         "And Allah Is The Best Of Planners.",
         "And He Is With You Wherever You Are.",
@@ -547,7 +547,7 @@ def dashboard():
         "And Whoever Relies Upon Allah - Then He Is Sufficient For Him.",
         "SubhanAllah Wabi Hamdihi, SubhanAllahil Adheem.",
         "La Hawla Wala Quwwata Illa Billah."
-    ]
+    )
     today = date.today().toordinal()
     reminder = reminders[today % len(reminders)]
 
