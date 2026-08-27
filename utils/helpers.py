@@ -22,7 +22,7 @@ def validate_password(p):
 
     return True
 
-# Render apology message to user
+# Render apology message to user (adapted from CS50 Web Programming course)
 def apology(message, code=400):
     """Render message as an apology to user."""
 

@@ -1,4 +1,3 @@
-import os
 import sqlite3
 
 from cs50 import SQL
@@ -525,7 +524,7 @@ def dashboard():
     }
 
     # Get a daily reminder
-    reminders = set(
+    reminders = [
         "Indeed, With Hardship Comes Ease.",
         "And Allah Is The Best Of Planners.",
         "And He Is With You Wherever You Are.",
@@ -547,7 +546,7 @@ def dashboard():
         "And Whoever Relies Upon Allah - Then He Is Sufficient For Him.",
         "SubhanAllah Wabi Hamdihi, SubhanAllahil Adheem.",
         "La Hawla Wala Quwwata Illa Billah."
-    )
+    ]
     today = date.today().toordinal()
     reminder = reminders[today % len(reminders)]
 
@@ -1161,10 +1160,12 @@ def student():
         "SELECT * FROM assignments WHERE user_id = ? ORDER BY created_at DESC", 
         session["user_id"]
     )
+    # due_today = [assignment for assignment in assignments if assignment["status"] == "Active"]
     due_today = db.execute(
-        "SELECT COUNT(*) FROM assignments WHERE user_id = ? AND due = date('now') AND status = 'active'",
+        "SELECT COUNT(*) FROM assignments WHERE user_id = ? AND due = date('now') AND status = 'Active'",
         session["user_id"]
     )[0]["COUNT(*)"]
+    print(due_today)
     completed = db.execute(
         "SELECT COUNT(*) FROM assignments WHERE user_id = ? AND status = 'Completed' AND due = date('now')",
         session["user_id"]
